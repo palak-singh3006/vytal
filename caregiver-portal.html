@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caregiver Portal - Vytal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .portal-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            margin-top: 80px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-item.acknowledged {
+            background: #f8fafc;
+            border-left-color: #cbd5e1;
+            opacity: 0.8;
+        }
+
+        .alert-info { flex: 1; }
+        .alert-title { font-weight: 600; color: #1e293b; margin-bottom: 5px; }
+        .alert-time { font-size: 0.8rem; color: #64748b; }
+        
+        .btn-acknowledge {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-acknowledge:hover { background: #059669; }
+        
+        .btn-acknowledged {
+            background: #cbd5e1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: not-allowed;
+        }
+
+    </style>
+</head>
+<body style="background: #f1f5f9;">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-user-nurse"></i>
+                <span>Caregiver Portal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <button class="btn-primary" onclick="window.location.href='index.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="portal-layout">
+        <!-- Sidebar -->
+        <div class="glass-card" style="align-self: start;">
+            <h3 style="margin-top:0; color:#0f172a;"><i class="fas fa-users"></i> Monitored Patients</h3>
+            <div style="margin-top: 1rem;">
+                <label style="display:block; margin-bottom:5px; font-size:0.9rem; color:#64748b;">Select Patient ID</label>
+                <input type="text" id="patientId" class="auth-input" placeholder="Enter Patient ID" value="demo_user">
+                <button class="btn-primary full-width" style="margin-top: 10px;" onclick="loadAlerts()">Load Alerts</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div>
+            <div class="glass-card">
+                <h3 style="margin-top:0; color:#0f172a;"><i class="fas fa-bell" style="color: #ef4444;"></i> Active Alerts</h3>
+                <div id="activeAlerts">
+                    <p style="color: #64748b; text-align: center;">Enter a Patient ID to load alerts.</p>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-top:0; color:#0f172a;"><i class="fas fa-history"></i> Alert History</h3>
+                <div id="alertHistory">
+                    <p style="color: #64748b; text-align: center;">No history available.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+
+        async function loadAlerts() {
+            const patientId = document.getElementById('patientId').value;
+            if (!patientId) return alert('Please enter a patient ID');
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/alerts/${patientId}`);
+                const alerts = await res.json();
+                
+                const activeContainer = document.getElementById('activeAlerts');
+                const historyContainer = document.getElementById('alertHistory');
+                
+                activeContainer.innerHTML = '';
+                historyContainer.innerHTML = '';
+                
+                if (!alerts || alerts.length === 0) {
+                    activeContainer.innerHTML = '<p style="color: #64748b;">No active alerts.</p>';
+                    return;
+                }
+                
+                alerts.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                let activeCount = 0;
+                let historyCount = 0;
+                
+                alerts.forEach(alert => {
+                    const timeStr = new Date(alert.timestamp).toLocaleString();
+                    const isAcknowledged = alert.status === 'acknowledged';
+                    
+                    const html = `
+                        <div class="alert-item ${isAcknowledged ? 'acknowledged' : ''}">
+                            <div class="alert-info">
+                                <div class="alert-title">${alert.message}</div>
+                                <div class="alert-time">${timeStr} ${isAcknowledged ? `(Acknowledged at ${new Date(alert.acknowledgedAt).toLocaleString()})` : ''}</div>
+                            </div>
+                            ${isAcknowledged 
+                                ? `<button class="btn-acknowledged" disabled><i class="fas fa-check"></i> Acknowledged</button>` 
+                                : `<button class="btn-acknowledge" onclick="acknowledgeAlert('${patientId}', '${alert.id}')">Acknowledge</button>`
+                            }
+                        </div>
+                    `;
+                    
+                    if (isAcknowledged) {
+                        historyContainer.innerHTML += html;
+                        historyCount++;
+                    } else {
+                        activeContainer.innerHTML += html;
+                        activeCount++;
+                    }
+                });
+                
+                if (activeCount === 0) activeContainer.innerHTML = '<p style="color: #10b981;"><i class="fas fa-check-circle"></i> No active alerts. Everything looks good!</p>';
+                if (historyCount === 0) historyContainer.innerHTML = '<p style="color: #64748b;">No alert history.</p>';
+                
+            } catch (err) {
+                console.error("Failed to load alerts", err);
+                alert("Failed to connect to backend server.");
+            }
+        }
+        
+        async function acknowledgeAlert(patientId, alertId) {
+            try {
+                const res = await fetch(`${API_BASE}/api/alerts/${patientId}/${alertId}/acknowledge`, {
+                    method: 'PUT'
+                });
+                
+                if (res.ok) {
+                    loadAlerts(); // reload
+                } else {
+                    alert('Failed to acknowledge alert.');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Hub - Vytal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .community-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2.5fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .post-input-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .post-input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            font-family: inherit;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .post-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-icons i {
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-right: 15px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .action-icons i:hover { color: #3b82f6; }
+
+        .feed-post {
+            background: #fff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: bold;
+        }
+
+        .user-details h4 { margin: 0; color: #0f172a; }
+        .user-details span { font-size: 0.8rem; color: #64748b; }
+        
+        .post-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .post-content {
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .post-footer {
+            display: flex;
+            gap: 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+        }
+
+        .post-footer span {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .post-footer span:hover { color: #3b82f6; }
+
+        .group-list { list-style: none; padding: 0; margin: 0; }
+        .group-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: padding-left 0.2s;
+        }
+        .group-item:hover { padding-left: 5px; color: #3b82f6; }
+        .group-item:last-child { border-bottom: none; }
+        .group-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .community-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body style="background: #f1f5f9;">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Vytal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <button class="btn-primary" onclick="window.location.href='index.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="community-dashboard" style="margin-top: 80px;">
+        
+        <!-- Left Sidebar: Groups -->
+        <div>
+            <div class="glass-card">
+                <h3 style="margin-top:0; color:#0f172a; margin-bottom: 1rem;">My Support Groups</h3>
+                <ul class="group-list">
+                    <li class="group-item">
+                        <div class="group-icon" style="background: #ef4444;"><i class="fas fa-heart"></i></div>
+                        <strong>Heart Health Warriors</strong>
+                    </li>
+                    <li class="group-item">
+                        <div class="group-icon" style="background: #3b82f6;"><i class="fas fa-tint"></i></div>
+                        <strong>Type 2 Management</strong>
+                    </li>
+                    <li class="group-item">
+                        <div class="group-icon" style="background: #10b981;"><i class="fas fa-leaf"></i></div>
+                        <strong>Holistic Nutrition</strong>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="glass-card">
+                <h3 style="margin-top:0; color:#0f172a; margin-bottom: 1rem;">Trending Topics</h3>
+                <div style="margin-bottom: 10px;"><span style="color:#3b82f6; font-weight: 500;">#MedicationRoutine</span> <div style="font-size:0.8rem; color:#64748b;">1.2k posts</div></div>
+                <div style="margin-bottom: 10px;"><span style="color:#3b82f6; font-weight: 500;">#SleepHygiene</span> <div style="font-size:0.8rem; color:#64748b;">845 posts</div></div>
+                <div><span style="color:#3b82f6; font-weight: 500;">#MentalHealth</span> <div style="font-size:0.8rem; color:#64748b;">3.4k posts</div></div>
+            </div>
+        </div>
+
+        <!-- Center: Feed -->
+        <div>
+            <!-- Create Post Box -->
+            <div class="glass-card">
+                <div class="post-input-container">
+                    <div class="avatar" style="background: #3b82f6; color: white;">Me</div>
+                    <textarea id="newPostText" class="post-input" rows="3" placeholder="Share your progress or ask for advice..."></textarea>
+                </div>
+                <div class="post-actions">
+                    <div class="action-icons">
+                        <i class="fas fa-image"></i>
+                        <i class="fas fa-smile"></i>
+                        <i class="fas fa-paperclip"></i>
+                    </div>
+                    <button class="btn-primary" onclick="submitPost()">Post</button>
+                </div>
+            </div>
+
+            <!-- Feed Container -->
+            <div id="feedContainer">
+                <div class="feed-post">
+                    <div class="post-header">
+                        <div class="user-info">
+                            <div class="avatar">SJ</div>
+                            <div class="user-details">
+                                <h4>Sarah Jenkins</h4>
+                                <span>2 hours ago • <i class="fas fa-shield-alt" style="color: #10b981; font-size: 0.7rem;"></i> Verified Patient</span>
+                            </div>
+                        </div>
+                        <div class="post-tag">Heart Health</div>
+                    </div>
+                    <div class="post-content">
+                        Just hit my 30-day streak for completing my 30-minute cardio! It was tough getting started, but Vytal's AI coach kept nudging me on days I felt tired. My resting heart rate is already down 4 bpm! Anyone else seeing results this fast? 🏃‍♀️❤️
+                    </div>
+                    <div class="post-footer">
+                        <span><i class="far fa-heart"></i> 24 Likes</span>
+                        <span><i class="far fa-comment"></i> 8 Comments</span>
+                        <span><i class="fas fa-share"></i> Share</span>
+                    </div>
+                </div>
+
+                <div class="feed-post">
+                    <div class="post-header">
+                        <div class="user-info">
+                            <div class="avatar" style="background: #1e293b; color: white;">Dr.</div>
+                            <div class="user-details">
+                                <h4>Dr. Emily Chen</h4>
+                                <span>5 hours ago • <i class="fas fa-stethoscope" style="color: #3b82f6; font-size: 0.7rem;"></i> Verified Specialist</span>
+                            </div>
+                        </div>
+                        <div class="post-tag">Nutrition</div>
+                    </div>
+                    <div class="post-content">
+                        <strong>Weekly Tip:</strong> Remember that taking your blood pressure medication at the exact same time every day can improve its efficacy by up to 15%. Use the Smart Tracker reminders! 
+                    </div>
+                    <div class="post-footer">
+                        <span><i class="far fa-heart"></i> 156 Likes</span>
+                        <span><i class="far fa-comment"></i> 32 Comments</span>
+                        <span><i class="fas fa-share"></i> Share</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar: AI Moderation / Rules -->
+        <div>
+            <div class="glass-card" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #86efac;">
+                <h3 style="margin-top:0; color:#166534;"><i class="fas fa-robot"></i> AI Moderated Space</h3>
+                <p style="font-size: 0.9rem; color: #15803d; line-height: 1.5;">This community is protected by Vytal AI. Harassment, medical misinformation, and spam are automatically filtered to keep this space safe and supportive.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadPosts();
+        });
+
+        async function loadPosts() {
+            try {
+                const res = await fetch(`${API_BASE}/api/posts`);
+                const posts = await res.json();
+                
+                const feed = document.getElementById('feedContainer');
+                // Keep the hardcoded mock posts at the bottom, just prepend new ones if we want,
+                // or clear it. Let's clear the default static posts and render ONLY DB posts, plus the default ones if empty.
+                if (posts.length > 0) {
+                    feed.innerHTML = ''; // Clear hardcoded
+                    posts.forEach(post => {
+                        feed.insertAdjacentHTML('beforeend', createPostHTML(post));
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load posts", err);
+            }
+        }
+
+        async function submitPost() {
+            const textarea = document.getElementById('newPostText');
+            const text = textarea.value.trim();
+            if (!text) return;
+
+            const currentUser = localStorage.getItem('userId') || 'You';
+            const authorName = currentUser !== 'You' ? currentUser.substring(0, 8) : 'You';
+
+            const post = {
+                author: authorName,
+                tag: 'General',
+                content: text,
+                likes: 0,
+                comments: 0
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/posts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(post)
+                });
+                
+                if (res.ok) {
+                    const savedPost = await res.json();
+                    const feed = document.getElementById('feedContainer');
+                    feed.insertAdjacentHTML('afterbegin', createPostHTML(savedPost));
+                    textarea.value = '';
+                }
+            } catch (err) {
+                console.error("Failed to save post", err);
+                alert("Failed to connect to backend server.");
+            }
+        }
+
+        function createPostHTML(post) {
+            const timeAgo = post.timestamp ? 'Just now' : '2 hours ago';
+            return `
+                <div class="feed-post" style="animation: fadeIn 0.5s;">
+                    <div class="post-header">
+                        <div class="user-info">
+                            <div class="avatar" style="background: #3b82f6; color: white;">${post.author.substring(0,2).toUpperCase()}</div>
+                            <div class="user-details">
+                                <h4>${post.author}</h4>
+                                <span>${timeAgo}</span>
+                            </div>
+                        </div>
+                        <div class="post-tag" style="background: #f3f4f6; color: #475569;">${post.tag}</div>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    <div class="post-footer">
+                        <span><i class="far fa-heart"></i> ${post.likes} Likes</span>
+                        <span><i class="far fa-comment"></i> ${post.comments} Comments</span>
+                        <span><i class="fas fa-share"></i> Share</span>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

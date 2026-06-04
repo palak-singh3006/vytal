@@ -1,0 +1,340 @@
+{
+  "users": {
+    "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2": {
+      "profile": {
+        "email": "palaksintest@example.comgh",
+        "name": "palaksintest",
+        "role": "patient",
+        "avatar": "P",
+        "preferences": {
+          "theme": "light",
+          "biometric": false,
+          "notifications": true
+        }
+      },
+      "healthData": {
+        "bloodSugarHistory": [
+          140,
+          135,
+          130,
+          125,
+          120,
+          125
+        ],
+        "medications": [],
+        "medicationHistory": [
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          },
+          {
+            "taken": true
+          }
+        ],
+        "lastCheckup": null,
+        "updatedAt": {
+          "seconds": 1778419610,
+          "nanoseconds": 864000000
+        },
+        "createdAt": {
+          "seconds": 1778419610,
+          "nanoseconds": 864000000
+        },
+        "geneticProfile": {
+          "familyHistory": {
+            "diabetes": true,
+            "hypertension": true,
+            "heartDisease": false
+          }
+        },
+        "lifestyleData": {
+          "sleep": 7,
+          "exercise": 120,
+          "stress": 5,
+          "alcohol": 1,
+          "smoking": false
+        },
+        "riskScore": 0,
+        "bloodPressureHistory": [
+          {
+            "systolic": 150,
+            "diastolic": 90
+          },
+          {
+            "systolic": 145,
+            "diastolic": 85
+          },
+          {
+            "systolic": 140,
+            "diastolic": 80
+          }
+        ],
+        "conditions": [],
+        "userId": "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2"
+      },
+      "createdAt": "2026-05-10T13:26:51.515Z",
+      "updatedAt": "2026-05-10T13:26:51.515Z"
+    },
+    "user_ao15c3sda": {
+      "profile": {
+        "email": "palaksingh@gmail.com",
+        "name": "palaksingh",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-10T14:33:28.500Z",
+      "updatedAt": "2026-05-10T14:33:28.500Z"
+    },
+    "user_shy7a3cig": {
+      "profile": {
+        "email": "palaksingh@gmail.com",
+        "name": "palaksingh",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-10T14:38:30.511Z",
+      "updatedAt": "2026-05-10T14:38:30.511Z"
+    },
+    "user_ma8dq1j5w": {
+      "profile": {
+        "email": "palaksingh@gmail.com",
+        "name": "palaksingh",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-10T14:38:43.964Z",
+      "updatedAt": "2026-05-10T14:38:43.964Z"
+    },
+    "user_w6zt4c6md": {
+      "profile": {
+        "email": "palaksingh@gmail.com",
+        "name": "palaksingh",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-10T14:39:01.592Z",
+      "updatedAt": "2026-05-10T14:39:01.592Z"
+    },
+    "user_q391691o7": {
+      "profile": {
+        "email": "palak@gmail.com",
+        "name": "palak",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-11T15:29:18.507Z",
+      "updatedAt": "2026-05-11T15:29:18.508Z"
+    },
+    "test_user_1": {
+      "profile": {
+        "email": "test@example.com"
+      },
+      "healthData": {},
+      "createdAt": "2026-05-18T18:07:01.186Z",
+      "updatedAt": "2026-05-18T18:07:01.186Z"
+    },
+    "user_yvsemdlhe": {
+      "profile": {
+        "email": "tester@example.com",
+        "name": "tester",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-18T18:08:34.981Z",
+      "updatedAt": "2026-05-18T18:08:34.981Z"
+    },
+    "user_nv7j1bmo8": {
+      "profile": {
+        "email": "tester2@example.com",
+        "name": "tester2",
+        "role": "patient"
+      },
+      "healthData": {
+        "bloodSugarHistory": [],
+        "medications": []
+      },
+      "createdAt": "2026-05-18T18:09:01.051Z",
+      "updatedAt": "2026-05-18T18:09:01.051Z"
+    }
+  },
+  "events": [
+    {
+      "userId": "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2",
+      "eventType": "medication",
+      "data": {
+        "name": "Metformin",
+        "dosage": "500mg",
+        "time": "2026-05-10T13:39:23.519Z",
+        "taken": true
+      },
+      "timestamp": "2026-05-10T13:39:23.519Z",
+      "recordedAt": "2026-05-10T13:39:23.526Z"
+    },
+    {
+      "userId": "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2",
+      "eventType": "food",
+      "data": {
+        "type": "meal",
+        "description": "Grilled chicken with vegetables",
+        "calories": 350,
+        "timestamp": "2026-05-10T13:41:04.483Z"
+      },
+      "timestamp": "2026-05-10T13:41:04.483Z",
+      "recordedAt": "2026-05-10T13:41:04.490Z"
+    },
+    {
+      "userId": "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2",
+      "eventType": "wearable",
+      "data": {
+        "steps": 8432,
+        "heartRate": 72,
+        "sleepHours": 7.5,
+        "caloriesBurned": 450,
+        "timestamp": "2026-05-10T13:42:14.949Z"
+      },
+      "timestamp": "2026-05-10T13:42:14.949Z",
+      "recordedAt": "2026-05-10T13:42:14.954Z"
+    },
+    {
+      "userId": "PvTcaDdNOwZGY4kv9hgdQ5t2JSW2",
+      "eventType": "simulation",
+      "data": {
+        "type": "diet",
+        "parameters": {
+          "carbReduction": 20,
+          "proteinIncrease": 10,
+          "fatAdjustment": 0
+        },
+        "results": {
+          "bloodSugarImpact": -25,
+          "weightImpact": -4,
+          "energyLevel": 8,
+          "riskReduction": 12,
+          "timeline": "2-4 weeks",
+          "confidence": 85
+        }
+      },
+      "timestamp": "2026-05-10T13:42:26.168Z",
+      "recordedAt": "2026-05-10T13:42:26.172Z"
+    }
+  ],
+  "posts": [
+    {
+      "author": "You",
+      "tag": "General",
+      "content": "Backend testing post!",
+      "likes": 0,
+      "comments": 0,
+      "id": "1779135468004",
+      "timestamp": "2026-05-18T20:17:48.005Z"
+    }
+  ],
+  "tracking": {
+    "demo-user-123": {
+      "meds": {
+        "med1": true
+      }
+    }
+  }
+}

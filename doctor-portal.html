@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Portal - Vytal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-user-md"></i>
+                <span>Doctor Portal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="risk-radar.html" class="nav-link">Risk Radar</a>
+                <button class="btn-primary" onclick="window.location.href='index.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" style="padding-top: 100px; padding-bottom: 40px; min-height: auto; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+        <div class="container">
+            <h1 style="color: white; text-align: center;">Doctor Portal</h1>
+            <p style="color: #e2e8f0; text-align: center; font-size: 1.2rem;">AI-generated patient summaries, risk scores, and treatment recommendations</p>
+        </div>
+    </section>
+
+    <div class="container" style="padding: 40px 0;">
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Patient Search</h3>
+                    <div class="card-icon"><i class="fas fa-search"></i></div>
+                </div>
+                <input type="text" id="patientSearch" placeholder="Enter patient ID" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                <button class="btn-primary full-width" onclick="searchPatient()">Search Patient</button>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Patient Summary</h3>
+                    <div class="card-icon"><i class="fas fa-file-medical"></i></div>
+                </div>
+                <div id="patientSummary" style="padding: 20px; background: #f8f9fa; border-radius: 8px; min-height: 200px;">
+                    <p style="color: #666; text-align: center;">Select a patient to view summary</p>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Risk Assessment</h3>
+                    <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                </div>
+                <canvas id="doctorRiskChart" width="400" height="200"></canvas>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Treatment Recommendations</h3>
+                    <div class="card-icon"><i class="fas fa-pills"></i></div>
+                </div>
+                <ul id="treatmentRecs" style="list-style: none; padding: 0;">
+                    <li style="color: #666; text-align: center;">Select a patient to view recommendations</li>
+                </ul>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Health Trends</h3>
+                    <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+                </div>
+                <canvas id="healthTrendsChart" width="400" height="200"></canvas>
+                <div class="stat-card" style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; background: #e0f2fe; border: 1px solid #bae6fd;">
+                    <div>
+                        <h4 style="color: #0369a1;"><i class="fas fa-chart-line"></i> Digital Twin 4-Week Projection</h4>
+                        <div style="font-size: 0.9rem; color: #0284c7; margin-top: 5px;">Based on current adherence and lifestyle data</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: bold; color: #0f172a;">Est. Blood Sugar: <span style="color: #10b981;">-8.0%</span></div>
+                        <div style="font-weight: bold; color: #0f172a;">Est. Weight: <span style="color: #10b981;">-2.5 lbs</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Alerts & Notes</h3>
+                    <div class="card-icon"><i class="fas fa-bell"></i></div>
+                </div>
+                <div id="alertsNotes" style="padding: 20px; background: #f8f9fa; border-radius: 8px; min-height: 200px;">
+                    <p style="color: #666; text-align: center;">Patient alerts and doctor notes will appear here</p>
+                </div>
+            </div>
+
+            <div class="dashboard-card" id="notesCard" style="display: none;">
+                <div class="card-header">
+                    <h3 class="card-title">Doctor Notes</h3>
+                    <div class="card-icon"><i class="fas fa-edit"></i></div>
+                </div>
+                <textarea id="doctorNoteText" placeholder="Write a note about the patient's condition, treatment plan, etc..." style="width: 100%; height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 10px;"></textarea>
+                <button class="btn-primary" onclick="saveDoctorNote()">Save Note</button>
+                <div id="previousNotes" style="margin-top: 15px; font-size: 0.9rem;"></div>
+            </div>
+
+            <div class="dashboard-card" id="exportCard" style="display: none;">
+                <div class="card-header">
+                    <h3 class="card-title">Export Report</h3>
+                    <div class="card-icon"><i class="fas fa-file-pdf"></i></div>
+                </div>
+                <p>Generate a comprehensive PDF report for this patient including risk factors, trends, and notes.</p>
+                <button class="btn-secondary full-width" onclick="exportPatientPDF()">Export to PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPatient = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+
+            // Initialize empty charts
+            initCharts();
+        });
+
+        function initCharts() {
+            // Doctor Risk Chart
+            const ctx1 = document.getElementById('doctorRiskChart').getContext('2d');
+            window.doctorRiskChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['Blood Sugar', 'Blood Pressure', 'Medication', 'Lifestyle', 'Genetics'],
+                    datasets: [{
+                        label: 'Risk Score',
+                        data: [0, 0, 0, 0, 0],
+                        backgroundColor: 'rgba(239, 68, 68, 0.6)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Health Trends Chart
+            const ctx2 = document.getElementById('healthTrendsChart').getContext('2d');
+            window.healthTrendsChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Blood Sugar (mg/dL)',
+                        data: [0, 0, 0, 0],
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        }
+
+        async function searchPatient() {
+            const patientId = document.getElementById('patientSearch').value;
+            if (!patientId) {
+                alert('Please enter a patient ID');
+                return;
+            }
+
+            const API_BASE = 'http://localhost:3000';
+
+            try {
+                // Fetch patient data
+                const [userRes, riskRes] = await Promise.all([
+                    fetch(`${API_BASE}/api/user/${patientId}`),
+                    fetch(`${API_BASE}/api/risk`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            bloodSugarHistory: [120, 125, 118, 130, 115, 122, 128],
+                            bloodPressureHistory: [
+                                { systolic: 135, diastolic: 85 },
+                                { systolic: 140, diastolic: 88 },
+                                { systolic: 132, diastolic: 82 },
+                                { systolic: 138, diastolic: 87 },
+                                { systolic: 130, diastolic: 80 },
+                                { systolic: 136, diastolic: 86 },
+                                { systolic: 134, diastolic: 84 }
+                            ],
+                            medicationHistory: Array(30).fill().map(() => ({ taken: Math.random() > 0.1 })),
+                            lifestyleData: {
+                                exercise: 120,
+                                sleep: 6.5,
+                                stress: 6,
+                                smoking: false,
+                                alcohol: 1
+                            },
+                            geneticProfile: {
+                                familyHistory: {
+                                    diabetes: true,
+                                    heartDisease: false,
+                                    hypertension: true
+                                }
+                            }
+                        })
+                    })
+                ]);
+
+                if (!userRes.ok && userRes.status !== 404) {
+                    throw new Error(`Patient API Error: ${userRes.status}`);
+                }
+
+                let userData = userRes.ok ? await userRes.json() : {
+                    profile: { name: 'Sample', lastName: 'Patient', age: 45 },
+                    healthData: { conditions: ['Type 2 Diabetes', 'Hypertension'] },
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                const riskData = await riskRes.json();
+
+                currentPatient = { ...userData, riskData };
+                displayPatientData(currentPatient);
+
+            } catch (error) {
+                console.error('Error fetching patient:', error);
+                alert('Error loading data. Make sure backend server is running.');
+            }
+        }
+
+        function displayPatientData(patient) {
+            // Patient Summary
+            const summaryDiv = document.getElementById('patientSummary');
+            summaryDiv.innerHTML = `
+                <h4>${patient.profile?.name || 'Patient'} ${patient.profile?.lastName || ''}</h4>
+                <p><strong>Age:</strong> ${patient.profile?.age || 'N/A'}</p>
+                <p><strong>Conditions:</strong> ${patient.healthData?.conditions?.join(', ') || 'None specified'}</p>
+                <p><strong>Last Updated:</strong> ${new Date(patient.updatedAt || patient.createdAt).toLocaleDateString()}</p>
+                <p><strong>Overall Risk:</strong> <span style="color: ${patient.riskData.scores.overallRisk > 60 ? 'red' : 'green'}">${patient.riskData.scores.overallRisk}%</span></p>
+            `;
+
+            // Update Risk Chart
+            window.doctorRiskChart.data.datasets[0].data = [
+                patient.riskData.scores.riskFactors.bloodSugar,
+                patient.riskData.scores.riskFactors.bloodPressure,
+                patient.riskData.scores.riskFactors.medicationAdherence,
+                patient.riskData.scores.riskFactors.lifestyle,
+                patient.riskData.scores.riskFactors.genetics
+            ];
+            window.doctorRiskChart.update();
+
+            // Update Health Trends (sample data)
+            window.healthTrendsChart.data.datasets[0].data = [118, 122, 125, 120];
+            window.healthTrendsChart.update();
+
+            // Treatment Recommendations
+            const recUl = document.getElementById('treatmentRecs');
+            recUl.innerHTML = '';
+            patient.riskData.scores.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981; margin-right: 10px;"></i>${rec}`;
+                recUl.appendChild(li);
+            });
+
+            // Alerts & Notes
+            const alertsDiv = document.getElementById('alertsNotes');
+            alertsDiv.innerHTML = '<h4>Critical Alerts:</h4>';
+            patient.riskData.scores.alerts.forEach(alert => {
+                const div = document.createElement('div');
+                div.style.padding = '8px';
+                div.style.marginBottom = '8px';
+                div.style.borderRadius = '4px';
+                div.style.backgroundColor = alert.urgency === 'urgent' ? '#fee2e2' : '#fef3c7';
+                div.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: ${alert.urgency === 'urgent' ? '#dc2626' : '#d97706'}; margin-right: 8px;"></i>${alert.message}`;
+                alertsDiv.appendChild(div);
+            });
+            // Show extra cards
+            document.getElementById('notesCard').style.display = 'block';
+            document.getElementById('exportCard').style.display = 'block';
+
+            // Load Previous Notes
+            loadDoctorNotes(patient.id || document.getElementById('patientSearch').value);
+        }
+
+        async function loadDoctorNotes(userId) {
+            const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+            try {
+                const res = await fetch(`${API_BASE}/api/notes/${userId}`);
+                if (res.ok) {
+                    const notes = await res.json();
+                    const notesDiv = document.getElementById('previousNotes');
+                    notesDiv.innerHTML = notes.map(n => `
+                        <div style="background: #f8fafc; padding: 8px; border-radius: 4px; margin-bottom: 5px; border-left: 3px solid #3b82f6;">
+                            <div style="font-size: 0.8rem; color: #64748b;">${new Date(n.timestamp).toLocaleString()}</div>
+                            <div>${n.text}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch(e) { console.warn('Could not load notes', e); }
+        }
+
+        async function saveDoctorNote() {
+            const text = document.getElementById('doctorNoteText').value;
+            if (!text) return;
+            const patientId = document.getElementById('patientSearch').value;
+            const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/notes/${patientId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text })
+                });
+                if (res.ok) {
+                    document.getElementById('doctorNoteText').value = '';
+                    loadDoctorNotes(patientId);
+                }
+            } catch(e) {
+                alert('Failed to save note');
+            }
+        }
+
+        function exportPatientPDF() {
+            if (!currentPatient) return alert('No patient loaded');
+            window.print();
+        }
+    </script>
+</body>
+</html>

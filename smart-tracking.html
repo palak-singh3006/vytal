@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Tracking - Vytal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tracker-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+            width: 200px;
+            margin: 0 auto 1rem;
+        }
+
+        .chart-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .med-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .med-item.taken {
+            background: #dcfce7;
+            text-decoration: line-through;
+            color: #166534;
+        }
+
+        .med-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .wearable-stat {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .wearable-stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            width: 50px;
+            text-align: center;
+        }
+
+        .stat-info h4 {
+            margin: 0 0 5px 0;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .stat-info .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            margin-left: 10px;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        @media (max-width: 900px) {
+            .tracker-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body style="background: #f1f5f9;">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Vytal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <button class="btn-primary" onclick="window.location.href='index.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tracker-dashboard" style="margin-top: 80px;">
+        
+        <!-- Daily Progress Rings -->
+        <div class="glass-card">
+            <h2>Daily Activity Rings</h2>
+            <p style="color: #64748b; margin-bottom: 2rem;">Track your holistic health goals</p>
+            
+            <div class="chart-container">
+                <canvas id="activityRing"></canvas>
+                <div class="chart-center-text">
+                    <span id="activityScore">75</span>%
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 1rem;">
+                <div style="color: #ef4444; font-weight: 500;">Move (600/800 kcal)</div>
+                <div style="color: #22c55e; font-weight: 500;">Exercise (30/45 min)</div>
+                <div style="color: #3b82f6; font-weight: 500;">Stand (8/12 hrs)</div>
+            </div>
+        </div>
+
+        <!-- Medication Tracker -->
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Medication Checklist</h2>
+                <span style="background: #dbeafe; color: #1e3a8a; padding: 5px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">Today</span>
+            </div>
+            
+            <div id="medList">
+                <div class="med-item" id="med1">
+                    <div>
+                        <strong>Metformin (500mg)</strong>
+                        <div style="font-size: 0.85rem; color: #64748b;">Take with breakfast (8:00 AM)</div>
+                    </div>
+                    <input type="checkbox" class="med-checkbox" onchange="toggleMed('med1', this)">
+                </div>
+                
+                <div class="med-item" id="med2">
+                    <div>
+                        <strong>Lisinopril (10mg)</strong>
+                        <div style="font-size: 0.85rem; color: #64748b;">Take with water (12:00 PM)</div>
+                    </div>
+                    <input type="checkbox" class="med-checkbox" onchange="toggleMed('med2', this)">
+                </div>
+
+                <div class="med-item" id="med3">
+                    <div>
+                        <strong>Atorvastatin (20mg)</strong>
+                        <div style="font-size: 0.85rem; color: #64748b;">Take before bed (9:00 PM)</div>
+                    </div>
+                    <input type="checkbox" class="med-checkbox" onchange="toggleMed('med3', this)">
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem; background: #fff; padding: 1rem; border-radius: 8px; text-align: center; border: 1px dashed #cbd5e1;">
+                <i class="fas fa-plus" style="color: #3b82f6; margin-bottom: 10px;"></i><br>
+                <a href="#" style="color: #3b82f6; text-decoration: none; font-weight: 500;">Add New Medication</a>
+            </div>
+        </div>
+
+        <!-- Wearable Sync -->
+        <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2>Wearable Sync</h2>
+                <div style="font-size: 0.8rem; color: #64748b;"><i class="fab fa-apple"></i> Watch Connected</div>
+            </div>
+
+            <div class="wearable-stat">
+                <div class="stat-icon" style="color: #ef4444;"><i class="fas fa-heartbeat"></i></div>
+                <div class="stat-info">
+                    <h4>Heart Rate <span class="live-indicator"></span></h4>
+                    <div class="value" id="liveHR">72 bpm</div>
+                </div>
+            </div>
+
+            <div class="wearable-stat">
+                <div class="stat-icon" style="color: #3b82f6;"><i class="fas fa-tint"></i></div>
+                <div class="stat-info">
+                    <h4>Blood Oxygen</h4>
+                    <div class="value">98%</div>
+                </div>
+            </div>
+
+            <div class="wearable-stat">
+                <div class="stat-icon" style="color: #10b981;"><i class="fas fa-shoe-prints"></i></div>
+                <div class="stat-info">
+                    <h4>Steps Today</h4>
+                    <div class="value" id="liveSteps">6,432</div>
+                </div>
+            </div>
+            
+            <div class="wearable-stat">
+                <div class="stat-icon" style="color: #8b5cf6;"><i class="fas fa-moon"></i></div>
+                <div class="stat-info">
+                    <h4>Sleep Last Night</h4>
+                    <div class="value" id="liveSleep">7h 14m</div>
+                </div>
+            </div>
+
+            <!-- Manual Input Form -->
+            <div style="margin-top: 1.5rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem;">
+                <h4 style="margin-bottom: 1rem; color: #1e293b;">Manual Data Entry</h4>
+                <form id="wearableForm" onsubmit="submitWearableData(event)">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <input type="number" id="manualHR" placeholder="Heart Rate (bpm)" required style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                        <input type="number" id="manualSteps" placeholder="Steps" required style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                        <input type="number" id="manualSleep" placeholder="Sleep (hours)" step="0.1" required style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                        <input type="number" id="manualCalories" placeholder="Calories" required style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                    </div>
+                    <button type="submit" class="btn-primary full-width" style="padding: 8px;">Sync Data</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notification Permission Banner -->
+    <div id="notificationBanner" style="display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 1000; align-items: center; gap: 15px;">
+        <div>
+            <strong>Medication Reminders</strong><br>
+            <span style="font-size: 0.9rem; color: #94a3b8;">Enable notifications so you never miss a dose.</span>
+        </div>
+        <button class="btn-primary" onclick="requestNotificationPermission()" style="padding: 6px 12px; font-size: 0.9rem;">Enable</button>
+    </div>
+
+    <script>
+        const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+        const USER_ID = localStorage.getItem('userId') || 'demo-user-123';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Load saved state from backend
+            try {
+                const res = await fetch(`${API_BASE}/api/tracking/${USER_ID}`);
+                const data = await res.json();
+                
+                if (data.meds) {
+                    Object.entries(data.meds).forEach(([medId, taken]) => {
+                        const el = document.getElementById(medId);
+                        const checkbox = el.querySelector('.med-checkbox');
+                        if (taken) {
+                            el.classList.add('taken');
+                            checkbox.checked = true;
+                        }
+                    });
+                }
+            } catch(e) {
+                console.error("Failed to load tracking data", e);
+            }
+
+            // Setup chart
+            setupChart();
+            
+            // Check Notification Permission
+            if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+                document.getElementById('notificationBanner').style.display = 'flex';
+            }
+        });
+
+        function requestNotificationPermission() {
+            Notification.requestPermission().then(permission => {
+                document.getElementById('notificationBanner').style.display = 'none';
+                if (permission === 'granted') {
+                    new Notification("Vytal Reminders Enabled", { body: "You will now receive medication reminders." });
+                }
+            });
+        }
+
+        async function submitWearableData(e) {
+            e.preventDefault();
+            const hr = document.getElementById('manualHR').value;
+            const steps = document.getElementById('manualSteps').value;
+            const sleep = document.getElementById('manualSleep').value;
+            const calories = document.getElementById('manualCalories').value;
+            
+            try {
+                await fetch(`${API_BASE}/api/wearables/${USER_ID}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ heartRate: hr, steps, sleep, calories })
+                });
+                
+                // Update UI instantly
+                document.getElementById('liveHR').innerText = hr + ' bpm';
+                document.getElementById('liveSteps').innerText = parseInt(steps).toLocaleString();
+                document.getElementById('liveSleep').innerText = sleep + 'h';
+                
+                alert('Wearable data synced successfully!');
+                e.target.reset();
+            } catch(err) {
+                console.error(err);
+                alert('Failed to sync wearable data.');
+            }
+        }
+
+        // Medication Toggle Logic
+        async function toggleMed(id, checkbox) {
+            const el = document.getElementById(id);
+            const isTaken = checkbox.checked;
+            
+            if (isTaken) {
+                el.classList.add('taken');
+            } else {
+                el.classList.remove('taken');
+            }
+
+            // Save to backend
+            try {
+                await fetch(`${API_BASE}/api/tracking/${USER_ID}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ medId: id, taken: isTaken })
+                });
+            } catch(e) {
+                console.error("Failed to save tracking data", e);
+            }
+        }
+
+        // Live Wearable Simulation
+        setInterval(() => {
+            const hrEl = document.getElementById('liveHR');
+            const currentHR = parseInt(hrEl.innerText);
+            // Random fluctuation between -2 and +2
+            const newHR = currentHR + Math.floor(Math.random() * 5) - 2;
+            hrEl.innerText = `${Math.max(60, Math.min(100, newHR))} bpm`;
+
+            const stepsEl = document.getElementById('liveSteps');
+            let currentSteps = parseInt(stepsEl.innerText.replace(',', ''));
+            // 20% chance to add a step every 2 seconds
+            if (Math.random() > 0.8) {
+                currentSteps += Math.floor(Math.random() * 3) + 1;
+                stepsEl.innerText = currentSteps.toLocaleString();
+            }
+        }, 2000);
+
+        // Activity Ring Chart (Doughnut)
+        function setupChart() {
+            const ctx = document.getElementById('activityRing').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Move (kcal)', 'Exercise (min)', 'Stand (hrs)'],
+                    datasets: [
+                        {
+                            data: [75, 25],
+                            backgroundColor: ['#ef4444', '#f1f5f9'],
+                            borderWidth: 0,
+                            cutout: '85%',
+                            circumference: 360
+                        },
+                        {
+                            data: [66, 34],
+                            backgroundColor: ['#22c55e', '#f1f5f9'],
+                            borderWidth: 0,
+                            cutout: '70%',
+                            circumference: 360
+                        },
+                        {
+                            data: [66, 34],
+                            backgroundColor: ['#3b82f6', '#f1f5f9'],
+                            borderWidth: 0,
+                            cutout: '55%',
+                            circumference: 360
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

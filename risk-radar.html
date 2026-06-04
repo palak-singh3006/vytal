@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Risk Radar - Vytal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-heartbeat"></i>
+                <span>Vytal</span>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="index.html#features" class="nav-link">Dashboard</a>
+                <button class="btn-primary" onclick="window.location.href='index.html'">Back to Dashboard</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero" style="padding-top: 100px; padding-bottom: 40px; min-height: auto; background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+        <div class="container">
+            <h1 style="color: white; text-align: center;">Risk Radar</h1>
+            <p style="color: #e2e8f0; text-align: center; font-size: 1.2rem;">AI-calculated probability scores for chronic condition management</p>
+        </div>
+    </section>
+
+    <div class="container" style="padding: 40px 0;">
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Overall Risk Score</h3>
+                    <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
+                </div>
+                <div id="overallRisk" style="text-align: center; font-size: 3rem; font-weight: bold; color: #ef4444;"></div>
+                <div style="text-align: center; margin-top: 10px; font-size: 1.2rem; color: #666;">Risk Level</div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Risk Factors Spider Web</h3>
+                    <div class="card-icon"><i class="fas fa-spider"></i></div>
+                </div>
+                <canvas id="radarChart" width="400" height="300"></canvas>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Risk Factors</h3>
+                    <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+                <div id="riskFactors"></div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Recommendations</h3>
+                    <div class="card-icon"><i class="fas fa-lightbulb"></i></div>
+                </div>
+                <ul id="recommendations" style="list-style: none; padding: 0;"></ul>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3 class="card-title">Alerts</h3>
+                    <div class="card-icon"><i class="fas fa-bell"></i></div>
+                </div>
+                <div id="alerts"></div>
+            </div>
+
+            <!-- Live Vitals Monitoring -->
+            <div class="dashboard-card" style="grid-column: 1 / -1;">
+                <div class="card-header">
+                    <h3 class="card-title">Live Vitals Monitoring</h3>
+                    <div class="card-icon"><i class="fas fa-heartbeat" id="wearableIcon" style="transition: color 0.5s;"></i></div>
+                </div>
+                <div id="wearableStatus" style="text-align: center; margin-bottom: 15px; color: #666; font-weight: 500;">
+                    <span style="display: inline-block; width: 10px; height: 10px; background: #eab308; border-radius: 50%; margin-right: 5px;"></span>
+                    Using Uploaded Data... Awaiting Wearable Connection
+                </div>
+                <div style="position: relative; height: 300px; width: 100%;">
+                    <canvas id="liveVitalsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const API_BASE = window.location.port !== '3000' ? 'http://localhost:3000' : '';
+            const userId = localStorage.getItem('userId') || 'demo-user-123';
+
+            let userData = null;
+
+            try {
+                const healthRes = await fetch(`${API_BASE}/api/health-data/${userId}`);
+                if (healthRes.ok) {
+                    userData = await healthRes.json();
+                } else {
+                    // Fallback to sample data if not found, and initialize on backend
+                    userData = generateSampleUserData();
+                    await fetch(`${API_BASE}/api/health-data/${userId}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(userData)
+                    });
+                }
+
+                const response = await fetch(`${API_BASE}/api/risk`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Risk data received:', data);
+                displayRiskData(data.scores);
+            } catch (error) {
+                console.error('Error fetching risk data:', error);
+                alert('Make sure the backend server is running on http://localhost:3000');
+                displayRiskData(generateSampleRiskData());
+            }
+        });
+
+        function generateSampleUserData() {
+            return {
+                bloodSugarHistory: [120, 125, 118, 130, 115, 122, 128],
+                bloodPressureHistory: [
+                    { systolic: 135, diastolic: 85 },
+                    { systolic: 140, diastolic: 88 },
+                    { systolic: 132, diastolic: 82 },
+                    { systolic: 138, diastolic: 87 },
+                    { systolic: 130, diastolic: 80 },
+                    { systolic: 136, diastolic: 86 },
+                    { systolic: 134, diastolic: 84 }
+                ],
+                medicationHistory: Array(30).fill().map(() => ({ taken: Math.random() > 0.1 })),
+                lifestyleData: {
+                    exercise: 120,
+                    sleep: 6.5,
+                    stress: 6,
+                    smoking: false,
+                    alcohol: 1
+                },
+                geneticProfile: {
+                    familyHistory: {
+                        diabetes: true,
+                        heartDisease: false,
+                        hypertension: true
+                    }
+                }
+            };
+        }
+
+        function generateSampleRiskData() {
+            return {
+                overallRisk: 58,
+                riskFactors: {
+                    bloodSugar: 62,
+                    bloodPressure: 55,
+                    medicationAdherence: 35,
+                    lifestyle: 65,
+                    genetics: 50
+                },
+                recommendations: [
+                    'Focus on carbohydrate management and meal timing',
+                    'Increase physical activity and reduce sodium intake',
+                    'Set up medication reminders and simplify your routine',
+                    'Prioritize sleep, exercise, and stress management'
+                ],
+                alerts: [
+                    {
+                        type: 'medium',
+                        message: 'Elevated risk - consider lifestyle adjustments',
+                        urgency: 'moderate'
+                    },
+                    {
+                        type: 'bloodSugar',
+                        message: 'Blood sugar levels require attention',
+                        urgency: 'high'
+                    }
+                ]
+            };
+        }
+
+        function displayRiskData(scores, initInterval = true) {
+            // Overall Risk
+            document.getElementById('overallRisk').textContent = `${scores.overallRisk}%`;
+
+            // Radar Chart (Spider Web)
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if (window.radarChartInstance) window.radarChartInstance.destroy();
+            window.radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Blood Sugar', 'Blood Pressure', 'Medication Adherence', 'Lifestyle', 'Genetics'],
+                    datasets: [{
+                        label: 'Risk Level (%)',
+                        data: [
+                            scores.riskFactors.bloodSugar,
+                            scores.riskFactors.bloodPressure,
+                            scores.riskFactors.medicationAdherence,
+                            scores.riskFactors.lifestyle,
+                            scores.riskFactors.genetics
+                        ],
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(239, 68, 68, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+
+            // Risk Factors
+            const factorsDiv = document.getElementById('riskFactors');
+            factorsDiv.innerHTML = '';
+            Object.entries(scores.riskFactors).forEach(([factor, score]) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = '10px';
+                div.innerHTML = `<strong>${factor.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</strong> ${score}% risk`;
+                factorsDiv.appendChild(div);
+            });
+
+            // Recommendations
+            const recUl = document.getElementById('recommendations');
+            recUl.innerHTML = '';
+            scores.recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="fas fa-check-circle" style="color: #10b981; margin-right: 10px;"></i>${rec}`;
+                recUl.appendChild(li);
+            });
+
+            // Alerts
+            const alertsDiv = document.getElementById('alerts');
+            alertsDiv.innerHTML = '';
+            scores.alerts.forEach(alert => {
+                const div = document.createElement('div');
+                div.style.padding = '10px';
+                div.style.marginBottom = '10px';
+                div.style.borderRadius = '8px';
+                div.style.backgroundColor = alert.urgency === 'urgent' ? '#fee2e2' : '#fef3c7';
+                div.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: ${alert.urgency === 'urgent' ? '#dc2626' : '#d97706'}; margin-right: 10px;"></i>${alert.message}`;
+                alertsDiv.appendChild(div);
+            });
+
+            // Connect to real-time data updates (onSnapshot or API polling)
+            if (initInterval) {
+                if (window.riskInterval) clearInterval(window.riskInterval);
+            
+            if (window.firebaseService && window.firebaseService.isReady()) {
+                // Real-time Firebase Sync
+                window.firebaseService.onSnapshot(window.firebaseService.doc(window.firebaseService.db, 'healthData', userId), async (doc) => {
+                    if (doc.exists()) {
+                        const newHealthData = doc.data();
+                        const response = await fetch(`${API_BASE}/api/risk`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(newHealthData)
+                        });
+                        if (response.ok) {
+                            const newRisk = await response.json();
+                            displayRiskData(newRisk.scores, false); // pass false to avoid resetting the interval
+                        }
+                    }
+                });
+            } else {
+                // API Polling fallback
+                window.riskInterval = setInterval(async () => {
+                    try {
+                        const healthRes = await fetch(`${API_BASE}/api/health-data/${userId}`);
+                        if (healthRes.ok) {
+                            const healthData = await healthRes.json();
+                            const response = await fetch(`${API_BASE}/api/risk`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(healthData)
+                            });
+                            if (response.ok) {
+                                const newRisk = await response.json();
+                                // Update chart smoothly without full redraw
+                                window.radarChartInstance.data.datasets[0].data = [
+                                    newRisk.scores.riskFactors.bloodSugar,
+                                    newRisk.scores.riskFactors.bloodPressure,
+                                    newRisk.scores.riskFactors.medicationAdherence,
+                                    newRisk.scores.riskFactors.lifestyle,
+                                    newRisk.scores.riskFactors.genetics
+                                ];
+                                window.radarChartInstance.update();
+                                document.getElementById('overallRisk').textContent = `${newRisk.scores.overallRisk}%`;
+                            }
+                        }
+                    } catch(e) { console.warn('Polling error:', e); }
+                }, 5000);
+            }
+            }
+
+            // Live Vitals Chart (Wearable Simulation)
+            const liveCtx = document.getElementById('liveVitalsChart').getContext('2d');
+            const liveChart = new Chart(liveCtx, {
+                type: 'line',
+                data: {
+                    labels: ['0s'],
+                    datasets: [{
+                        label: 'Heart Rate (bpm)',
+                        data: [72],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 60, max: 100 }
+                    },
+                    animation: { duration: 400 }
+                }
+            });
+
+            let timeCounter = 0;
+            // First record is uploaded data.
+            // After 3 seconds, simulate connecting to wearable
+            setTimeout(() => {
+                document.getElementById('wearableStatus').innerHTML = `
+                    <span style="display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; margin-right: 5px; box-shadow: 0 0 8px #22c55e;"></span>
+                    Wearable Connected - Syncing Live Data
+                `;
+                document.getElementById('wearableIcon').style.color = '#22c55e';
+                
+                // Add new records and start interval for wearable data
+                setInterval(() => {
+                    timeCounter += 2;
+                    const newHr = 70 + Math.floor(Math.random() * 15);
+                    liveChart.data.labels.push(timeCounter + 's');
+                    liveChart.data.datasets[0].data.push(newHr);
+                    
+                    if (liveChart.data.labels.length > 20) {
+                        liveChart.data.labels.shift();
+                        liveChart.data.datasets[0].data.shift();
+                    }
+                    liveChart.update();
+                }, 2000);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
