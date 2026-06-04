@@ -28,7 +28,6 @@ Open your browser to: **http://localhost:3000**
 Your `.env` file contains:
 ```
 PORT=3000
-OPENAI_API_KEY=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
 NODE_ENV=development
 ```
 
